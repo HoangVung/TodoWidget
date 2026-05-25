@@ -114,7 +114,7 @@ $global:CurrentThemeColors = @{
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Reminder Widget" Width="300" Height="400"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize">
+        Topmost="True" ShowInTaskbar="True" ResizeMode="NoResize">
     <Border Name="MainBorder" Background="#331A1E24" CornerRadius="12" BorderBrush="#55FFFFFF" BorderThickness="1.5">
         <Grid Margin="12">
             <Grid.RowDefinitions>
@@ -122,11 +122,12 @@ $global:CurrentThemeColors = @{
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-
+ 
             <!-- Header / Drag Area -->
             <Grid Grid.Row="0" Name="HeaderBar" Background="Transparent" Cursor="SizeAll" Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
@@ -159,7 +160,31 @@ $global:CurrentThemeColors = @{
                         </Style>
                     </Button.Style>
                 </Button>
-                <Button Grid.Column="2" Name="BtnClose" Content="X" Width="24" Height="24" Background="Transparent" Foreground="White" BorderThickness="0" FontSize="14" FontWeight="Bold" Cursor="Hand">
+                <Button Grid.Column="2" Name="BtnMinimize" Content="—" Width="24" Height="24" Margin="0,0,6,0" Background="Transparent" Foreground="White" BorderThickness="0" FontSize="14" FontWeight="Bold" Cursor="Hand">
+                    <Button.Effect>
+                        <DropShadowEffect BlurRadius="4" Color="Black" Direction="0" ShadowDepth="0" Opacity="0.6"/>
+                    </Button.Effect>
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#44FFFFFF"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Grid.Column="3" Name="BtnClose" Content="X" Width="24" Height="24" Background="Transparent" Foreground="White" BorderThickness="0" FontSize="14" FontWeight="Bold" Cursor="Hand">
                     <Button.Effect>
                         <DropShadowEffect BlurRadius="4" Color="Black" Direction="0" ShadowDepth="0" Opacity="0.6"/>
                     </Button.Effect>
@@ -349,6 +374,7 @@ $window = [Windows.Markup.XamlReader]::Load($reader)
 # Elements lookup
 $MainBorder = $window.FindName("MainBorder")
 $BtnClose = $window.FindName("BtnClose")
+$BtnMinimize = $window.FindName("BtnMinimize")
 $BtnSettings = $window.FindName("BtnSettings")
 $HeaderBar = $window.FindName("HeaderBar")
 $TxtInput = $window.FindName("TxtInput")
@@ -941,6 +967,10 @@ $timer.Add_Tick({
     Update-Theme
 })
 $timer.Start()
+
+$BtnMinimize.Add_Click({
+    $window.WindowState = [System.Windows.WindowState]::Minimized
+})
 
 $BtnClose.Add_Click({
     $timer.Stop()
