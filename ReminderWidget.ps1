@@ -944,7 +944,9 @@ $AddTask = {
 
 $BtnAdd.Add_Click($AddTask)
 $TxtInput.Add_KeyDown({
-    if ($_.Key -eq 'Enter') {
+    param($sender, $eventArgs)
+    if ($eventArgs.Key -eq 'Enter') {
+        $eventArgs.Handled = $true
         & $AddTask
     }
 })
