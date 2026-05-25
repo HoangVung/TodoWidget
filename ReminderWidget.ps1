@@ -224,18 +224,39 @@ $global:CurrentThemeColors = @{
             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
                 <ScrollViewer.Resources>
                     <Style TargetType="{x:Type ScrollBar}">
-                        <Setter Property="Width" Value="6"/>
+                        <Setter Property="Width" Value="10"/>
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="{x:Type ScrollBar}">
                                     <Grid Background="Transparent">
-                                        <Track Name="PART_Track" IsDirectionReversed="True">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        
+                                        <RepeatButton Grid.Row="0" Command="ScrollBar.LineUpCommand" Height="12" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                    <Border Background="Transparent">
+                                                        <Path Name="Arrow" Data="M 1 5 L 5 1 L 9 5" Stroke="#88FFFFFF" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Arrow" Property="Stroke" Value="#FFFFFFFF"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
+                                        
+                                        <Track Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
                                             <Track.Thumb>
                                                 <Thumb>
                                                     <Thumb.Template>
                                                         <ControlTemplate TargetType="{x:Type Thumb}">
-                                                            <Border Name="thumbBorder" CornerRadius="3" Background="#55FFFFFF" BorderThickness="0"/>
+                                                            <Border Name="thumbBorder" CornerRadius="4" Background="#55FFFFFF" Margin="1,0,1,0" BorderThickness="0"/>
                                                             <ControlTemplate.Triggers>
                                                                 <Trigger Property="IsMouseOver" Value="True">
                                                                     <Setter TargetName="thumbBorder" Property="Background" Value="#88FFFFFF"/>
@@ -246,6 +267,21 @@ $global:CurrentThemeColors = @{
                                                 </Thumb>
                                             </Track.Thumb>
                                         </Track>
+                                        
+                                        <RepeatButton Grid.Row="2" Command="ScrollBar.LineDownCommand" Height="12" Focusable="False">
+                                            <RepeatButton.Template>
+                                                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                    <Border Background="Transparent">
+                                                        <Path Name="Arrow" Data="M 1 1 L 5 5 L 9 1" Stroke="#88FFFFFF" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Arrow" Property="Stroke" Value="#FFFFFFFF"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </RepeatButton.Template>
+                                        </RepeatButton>
                                     </Grid>
                                 </ControlTemplate>
                             </Setter.Value>
