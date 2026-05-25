@@ -944,8 +944,12 @@ $AddTask = {
 
 $BtnAdd.Add_Click($AddTask)
 $TxtInput.Add_KeyDown({
-    param($sender, $eventArgs)
-    if ($eventArgs.Key -eq 'Enter') {
+    $eventArgs = $args[1]
+    $key = $eventArgs.Key
+    if ($key -eq 'ImeProcessed') { $key = $eventArgs.ImeProcessedKey }
+    if ($key -eq 'System') { $key = $eventArgs.SystemKey }
+
+    if ($key -eq 'Enter' -or $key -eq 'Return') {
         $eventArgs.Handled = $true
         & $AddTask
     }
