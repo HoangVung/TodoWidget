@@ -935,7 +935,7 @@ $AddTask = {
             text = $text
             done = $false
         }
-        $global:TasksList = @($global:TasksList) + $newTask
+        $global:TasksList = @($newTask) + $global:TasksList
         Save-Tasks $global:TasksList
         Render-Tasks
         $TxtInput.Text = ""
