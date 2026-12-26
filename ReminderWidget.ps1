@@ -58,25 +58,28 @@ if (-not $ScriptDir) { $ScriptDir = Get-Location }
 $TasksPath = Join-Path $ScriptDir "tasks.json"
 $SettingsPath = Join-Path $ScriptDir "settings.json"
 
-# Load Tasks
-function Load-Tasks {
-    if (Test-Path $TasksPath) {
-        try {
-            $data = Get-Content $TasksPath -Raw | ConvertFrom-Json
-            if ($data -eq $null) { @() }
-            elseif ($data -is [Array]) { $data }
-            else { @($data) }
-        } catch {
-            @()
-        }
-    } else {
-        @()
-    }
+. (Join-Path $ScriptDir "TaskStore.ps1")
+
+function Show-TaskError ($Message) {
+    $hint = "Đã dừng ghi công việc để giữ dữ liệu. Kiểm tra $TasksPath và bản dự phòng tasks.json.bak (nếu có), sau đó mở lại ứng dụng."
+    [void][System.Windows.MessageBox]::Show("$Message`n`n$hint", "Reminder Widget", "OK", "Warning")
 }
 
-# Save Tasks
-function Save-Tasks ($tasks) {
-    $tasks | ConvertTo-Json -Depth 10 | Out-File $TasksPath -Encoding utf8
+function Save-WidgetTasks {
+    try {
+        Save-Tasks $global:TasksList
+    } catch {
+        # Khôi phục giao diện từ lần đọc/ghi thành công gần nhất, không đọc lại tệp hỏng.
+        $ListTasks.IsEnabled = $false
+        $BtnAdd.IsEnabled = $false
+        $TxtInput.IsEnabled = $false
+        $global:TasksList = @()
+        if ($null -ne $script:TaskStoreText) {
+            $global:TasksList = @(ConvertFrom-TaskText $script:TaskStoreText)
+        }
+        Render-Tasks
+        Show-TaskError "Không lưu được thay đổi. $($_.Exception.Message)"
+    }
 }
 
 # Load Settings
@@ -558,7 +561,12 @@ $window.Add_PreviewMouseDown({
 })
 
 # Tasks Array
-$global:TasksList = @(Load-Tasks)
+try {
+    $global:TasksList = @(Load-Tasks)
+} catch {
+    Show-TaskError "Không đọc được danh sách công việc. $($_.Exception.Message)"
+    return
+}
 
 function Render-Tasks {
     $ListTasks.Children.Clear()
@@ -583,7 +591,7 @@ function Commit-Task-Edit ($editBox) {
             }
         }
         $task.text = $newText
-        Save-Tasks $global:TasksList
+        Save-WidgetTasks
     }
     if ($global:ActiveEditBox -eq $editBox) {
         $global:ActiveEditBox = $null
@@ -718,7 +726,7 @@ function Create-Task-Item ($task) {
             $dragHandle.ReleaseMouseCapture()
             
             # Save the final array
-            Save-Tasks $global:TasksList
+            Save-WidgetTasks
             
             $global:ActiveDragTask = $null
             $global:ActiveDragBorder = $null
@@ -807,7 +815,7 @@ function Create-Task-Item ($task) {
             $textBlock.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#FFFFFF")
             $textBlock.TextDecorations = $null
         }
-        Save-Tasks $global:TasksList
+        Save-WidgetTasks
     }.GetNewClosure())
 
     # Move Up Button
@@ -836,7 +844,7 @@ function Create-Task-Item ($task) {
             $temp = $global:TasksList[$index - 1]
             $global:TasksList[$index - 1] = $global:TasksList[$index]
             $global:TasksList[$index] = $temp
-            Save-Tasks $global:TasksList
+            Save-WidgetTasks
             Render-Tasks
         }
     }.GetNewClosure())
@@ -867,7 +875,7 @@ function Create-Task-Item ($task) {
             $temp = $global:TasksList[$index + 1]
             $global:TasksList[$index + 1] = $global:TasksList[$index]
             $global:TasksList[$index] = $temp
-            Save-Tasks $global:TasksList
+            Save-WidgetTasks
             Render-Tasks
         }
     }.GetNewClosure())
@@ -886,8 +894,8 @@ function Create-Task-Item ($task) {
     $btnDelete.Add_MouseLeave({ param($sender, $eventArgs) $sender.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#CCCCCC") })
 
     $btnDelete.Add_Click({
-        $global:TasksList = @($global:TasksList) | Where-Object { $_.id -ne $task.id }
-        Save-Tasks $global:TasksList
+        $global:TasksList = @($global:TasksList | Where-Object { $_.id -ne $task.id })
+        Save-WidgetTasks
         Render-Tasks
     }.GetNewClosure())
 
@@ -936,9 +944,9 @@ $AddTask = {
             done = $false
         }
         $global:TasksList = @($newTask) + $global:TasksList
-        Save-Tasks $global:TasksList
+        Save-WidgetTasks
         Render-Tasks
-        $TxtInput.Text = ""
+        if ($script:TaskStoreReady) { $TxtInput.Text = "" }
     }
 }
 
