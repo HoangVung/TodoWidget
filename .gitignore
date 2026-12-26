@@ -4,3 +4,11 @@ tasks.json
 debug.txt
 tasks.json.bak
 tasks.json.*.tmp
+
+# Local environment overrides
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.development
